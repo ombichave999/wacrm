@@ -1,0 +1,26 @@
+name: Deploy to Cloudflare Workers
+on:
+  workflow_dispatch:
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      NEXT_PUBLIC_SUPABASE_URL: https://aljxjsifcbmalhucztga.supabase.co
+      NEXT_PUBLIC_SUPABASE_ANON_KEY: sb_publishable_uFUI4f77kXlm7YHiL8QIyg_yKQpCuzB
+      NEXT_PUBLIC_APP_LOCALE: en
+      CLOUDFLARE_ACCOUNT_ID: 36c6b7898870b9f27a9a5940ddded4f5
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install (Next 16.4.6 + OpenNext for Cloudflare)
+        run: |
+          npm ci
+          npm install next@16.4.6
+          npm install -D @opennextjs/cloudflare@latest wrangler@latest
+      - name: Build
+        run: npx opennextjs-cloudflare build
+      - name: Deploy
+        run: npx wrangler deploy
